@@ -8,20 +8,21 @@
   body { background: #000; color: #ccc; font-family: 'Courier New', monospace; overflow: hidden; display: flex; justify-content: center; align-items: center; height: 100vh; }
   canvas { width: 100vw; height: 100vh; image-rendering: pixelated; display: block; }
   #ui { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: 20px; }
-  #hud-top { display: flex; justify-content: space-between; font-size: 18px; text-shadow: 2px 2px #000; }
-  #inventory { background: rgba(0,0,0,0.6); padding: 10px; border: 1px solid #444; }
-  #center-msg { text-align: center; font-size: 22px; color: #fff; text-shadow: 0 0 8px #000; transition: opacity 0.3s; }
-  #crosshair { position: absolute; top: 50%; left: 50%; width: 6px; height: 6px; background: rgba(255,255,255,0.4); transform: translate(-50%, -50%); border-radius: 50%; }
-  #stamina-bar { width: 200px; height: 10px; border: 1px solid #666; background: #111; margin-top: 5px; }
+  #hud-top { display: flex; justify-content: space-between; font-size: 16px; text-shadow: 2px 2px #000; }
+  #inventory { background: rgba(0,0,0,0.7); padding: 10px; border: 1px solid #444; max-width: 320px; }
+  #prompt-box { position: absolute; top: 56%; left: 50%; transform: translate(-50%, -50%); background: rgba(0, 0, 0, 0.85); border: 1px solid #8a0303; padding: 8px 16px; font-size: 18px; color: #fff; display: none; text-align: center; }
+  #center-msg { text-align: center; font-size: 20px; color: #ffeb99; text-shadow: 0 0 8px #000; transition: opacity 0.3s; }
+  #crosshair { position: absolute; top: 50%; left: 50%; width: 6px; height: 6px; background: rgba(255,255,255,0.6); transform: translate(-50%, -50%); border-radius: 50%; }
+  #stamina-bar { width: 180px; height: 10px; border: 1px solid #666; background: #111; margin-top: 5px; }
   #stamina-fill { width: 100%; height: 100%; background: #8a0303; transition: width 0.1s; }
   #overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #050505; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; z-index: 10; pointer-events: auto; padding: 20px; }
-  h1 { font-size: 64px; color: #8a0303; letter-spacing: 8px; margin-bottom: 10px; text-shadow: 0 0 15px #500; }
-  p { max-width: 600px; line-height: 1.6; margin-bottom: 20px; color: #aaa; }
+  h1 { font-size: 60px; color: #8a0303; letter-spacing: 8px; margin-bottom: 10px; text-shadow: 0 0 15px #500; }
+  p { max-width: 620px; line-height: 1.6; margin-bottom: 20px; color: #bbb; }
   button { background: #1a0000; color: #fff; border: 2px solid #8a0303; padding: 15px 40px; font-size: 20px; font-family: inherit; cursor: pointer; letter-spacing: 3px; }
   button:hover { background: #8a0303; }
   #jumpscare { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 20; display: none; justify-content: center; align-items: center; }
   #jumpscare canvas { width: 100%; height: 100%; }
-  #vignette { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; background: radial-gradient(circle, rgba(0,0,0,0) 25%, rgba(0,0,0,0.96) 80%); }
+  #vignette { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; background: radial-gradient(circle, rgba(0,0,0,0) 32%, rgba(0,0,0,0.95) 85%); }
 </style>
 </head>
 <body>
@@ -29,26 +30,26 @@
 <canvas id="gameCanvas" width="320" height="200"></canvas>
 <div id="vignette"></div>
 <div id="crosshair"></div>
+<div id="prompt-box"></div>
 
 <div id="ui">
   <div id="hud-top">
-    <div id="inventory">ITEMS: <span id="inv-list">None</span></div>
+    <div id="inventory"><b>BACKPACK:</b><br><span id="inv-list">Empty</span></div>
     <div>
-      <div>STAMINA</div>
+      <div>STAMINA (HOLD SHIFT TO RUN)</div>
       <div id="stamina-bar"><div id="stamina-fill"></div></div>
     </div>
-    <div id="objective">FIND THE MASTER KEY</div>
+    <div id="objective"><b>GOAL:</b><br>Explore rooms & find the Master Key</div>
   </div>
   <div id="center-msg"></div>
-  <div style="font-size: 12px; color: #555;">WASD: Move | MOUSE: Look | SHIFT: Sprint | E: Interact</div>
+  <div style="font-size: 13px; color: #777; text-align: center;">WASD: Walk | MOUSE or LEFT/RIGHT ARROWS: Look | E or CLICK: Open Doors & Grab Items | SHIFT: Run</div>
 </div>
 
 <div id="overlay">
   <h1>THE JANITOR</h1>
-  <p>The mall is closed. The shutters are locked. You are not alone.<br>
-  Explore the dark stores, solve the security puzzles, and find the <b>Master Key</b> to escape.<br><br>
-  <b>WARNING:</b> Some doors are traps. Listen for heavy breathing. If he sees you, <b>RUN</b>.<br>
-  (Headphones strongly recommended)</p>
+  <p>The mall is locked for the night. Walk up to wooden doors and press <b>E</b> (or <b>Click</b>) to open rooms.<br>
+  Collect glowing items and bring them to puzzle stations to unlock the <b>Master Key</b>.<br><br>
+  <b>WATCH OUT:</b> Some doors are traps that alert the Werewolf Janitor. If you hear heavy breathing, stay out of sight or run!</p>
   <button id="start-btn">ENTER THE MALL</button>
 </div>
 
@@ -57,7 +58,7 @@
 </div>
 
 <script>
-// ================= AUDIO ENGINE (PROCEDURAL HORROR) =================
+// ================= AUDIO ENGINE =================
 class HorrorAudio {
   constructor() {
     this.ctx = null;
@@ -79,9 +80,9 @@ class HorrorAudio {
 
     const filter = this.ctx.createBiquadFilter();
     filter.type = 'bandpass';
-    filter.frequency.setValueAtTime(180, now);
-    filter.frequency.linearRampToValueAtTime(320, now + 0.5);
-    filter.frequency.linearRampToValueAtTime(140, now + 1.1);
+    filter.frequency.setValueAtTime(170, now);
+    filter.frequency.linearRampToValueAtTime(300, now + 0.5);
+    filter.frequency.linearRampToValueAtTime(130, now + 1.1);
     filter.Q.value = 3;
 
     const gain = this.ctx.createGain();
@@ -112,16 +113,15 @@ class HorrorAudio {
   playJumpscare(isFakeWin = false) {
     if (!this.ctx) return;
     const now = this.ctx.currentTime;
-    const duration = isFakeWin ? 3.5 : 1.8;
+    const duration = isFakeWin ? 3.5 : 1.6;
 
-    // Screaming oscillators
     [110, 145, 430, 880, 1320].forEach(freq => {
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
       osc.type = 'sawtooth';
       osc.frequency.setValueAtTime(freq, now);
       osc.frequency.linearRampToValueAtTime(freq * (isFakeWin ? 2.4 : 1.7), now + duration);
-      gain.gain.setValueAtTime(0.25, now);
+      gain.gain.setValueAtTime(0.22, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
       osc.connect(gain);
       gain.connect(this.ctx.destination);
@@ -129,7 +129,6 @@ class HorrorAudio {
       osc.stop(now + duration);
     });
 
-    // Static blast
     const bufSize = this.ctx.sampleRate * duration;
     const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
     const data = buf.getChannelData(0);
@@ -137,7 +136,7 @@ class HorrorAudio {
     const noise = this.ctx.createBufferSource();
     noise.buffer = buf;
     const nGain = this.ctx.createGain();
-    nGain.gain.setValueAtTime(0.5, now);
+    nGain.gain.setValueAtTime(0.45, now);
     nGain.gain.exponentialRampToValueAtTime(0.01, now + duration);
     noise.connect(nGain);
     nGain.connect(this.ctx.destination);
@@ -161,9 +160,8 @@ class HorrorAudio {
 
 const audio = new HorrorAudio();
 
-// ================= MALL MAP & PUZZLE DATA =================
-// 0: Empty, 1: Mall Wall, 2: Storefront Glass/Brick, 3: Normal Door, 4: TRAP DOOR (Jumpscare + Chase!), 5: Exit Shutter
-// 6: Puzzle Object / Item Spawn
+// ================= MALL MAP & PUZZLES =================
+// 0: Empty, 1: Wall, 2: Storefront, 3: Normal Door, 4: Trap Door, 5: Red Exit Shutter
 const MAP_SIZE = 32;
 const worldMap = [
   [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
@@ -200,19 +198,17 @@ const worldMap = [
   [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
 ];
 
-// Multi-step puzzles scattered in the rooms so a full playthrough takes ~20-25 mins of careful exploration
 const interactables = [
-  { x: 3.5, y: 2.5, type: 'item', id: 'crowbar', name: 'Rusty Crowbar', collected: false, color: '#a85a32' },
-  { x: 10.5, y: 9.5, type: 'puzzle', id: 'vent', req: 'crowbar', gives: 'fuse1', name: 'Bolted Vent (Needs Crowbar)', solved: false, color: '#4a7a8c' },
-  { x: 24.5, y: 9.5, type: 'item', id: 'fuse2', name: 'Power Fuse #2', collected: false, color: '#d4af37' },
-  { x: 2.5, y: 12.5, type: 'item', id: 'note1', name: 'Security Note: "Code is 4-8-2"', collected: false, color: '#ddd' },
-  { x: 24.5, y: 18.5, type: 'puzzle', id: 'keypad', req: 'note1', gives: 'keycard', name: 'Security Keypad (Needs Code)', solved: false, color: '#3b8c4a' },
-  { x: 6.5, y: 27.5, type: 'puzzle', id: 'breaker', req: 'fuse1', req2: 'fuse2', gives: 'power', name: 'Main Fuse Box (Needs 2 Fuses)', solved: false, color: '#c94a4a' },
-  { x: 16.5, y: 26.5, type: 'puzzle', id: 'safe', req: 'keycard', req2: 'power', gives: 'master_key', name: 'Warden Safe (Needs Power & Keycard)', solved: false, color: '#e6c200' },
-  { x: 10.5, y: 18.5, type: 'item', id: 'battery', name: 'Flashlight Cell (Wider Vision)', collected: false, color: '#44ff44' }
+  { x: 3.5, y: 2.5, type: 'item', id: 'crowbar', label: 'Rusty Crowbar', collected: false, color: '#ff8844' },
+  { x: 10.5, y: 9.5, type: 'puzzle', id: 'vent', req: 'crowbar', gives: 'fuse1', givesLabel: 'Power Fuse #1', label: 'Bolted Vent', hint: 'Needs Rusty Crowbar (Check NW Room)', solved: false, color: '#44ccff' },
+  { x: 24.5, y: 9.5, type: 'item', id: 'fuse2', label: 'Power Fuse #2', collected: false, color: '#ffdd44' },
+  { x: 2.5, y: 12.5, type: 'item', id: 'note1', label: 'Security Code Note (4-8-2)', collected: false, color: '#ffffff' },
+  { x: 24.5, y: 18.5, type: 'puzzle', id: 'keypad', req: 'note1', gives: 'keycard', givesLabel: 'Security Keycard', label: 'Security Keypad', hint: 'Needs Security Code Note (Check West Room)', solved: false, color: '#44ff88' },
+  { x: 6.5, y: 27.5, type: 'puzzle', id: 'breaker', req: 'fuse1', req2: 'fuse2', gives: 'power', givesLabel: 'Restored Mall Power', label: 'Main Fuse Box', hint: 'Needs Fuse #1 & Fuse #2', solved: false, color: '#ff5555' },
+  { x: 16.5, y: 26.5, type: 'puzzle', id: 'safe', req: 'keycard', req2: 'power', gives: 'master_key', givesLabel: 'MASTER KEY', label: 'Warden Safe', hint: 'Needs Keycard & Restored Mall Power', solved: false, color: '#ffee00' },
+  { x: 10.5, y: 18.5, type: 'item', id: 'battery', label: 'Super Flashlight Battery', collected: false, color: '#66ff66' }
 ];
 
-// Creepy mannequins that move when you aren't looking!
 const mannequins = [
   { x: 15.5, y: 8.5 },
   { x: 18.5, y: 21.5 },
@@ -237,18 +233,18 @@ const player = {
   planeY: 0,
   stamina: 100,
   inventory: [],
-  stepTimer: 0,
-  visionRadius: 0.80 // Tight shadow around player
+  inventoryLabels: [],
+  stepTimer: 0
 };
 
 const janitor = {
-  x: 28.5,
-  y: 28.5,
-  speed: 0.022,
+  x: 29.5,
+  y: 29.5,
+  speed: 0.015,
   chaseTimer: 0,
   stepTimer: 0,
-  waypointX: 5.5,
-  waypointY: 5.5
+  waypointX: 28.5,
+  waypointY: 2.5
 };
 
 const keys = {};
@@ -259,14 +255,18 @@ document.addEventListener('keydown', e => {
 document.addEventListener('keyup', e => keys[e.code] = false);
 
 canvas.addEventListener('click', () => {
-  if (gameRunning && document.pointerLockElement !== canvas) {
+  if (!gameRunning) return;
+  if (document.pointerLockElement !== canvas) {
     canvas.requestPointerLock();
+  } else {
+    interact();
   }
 });
 
+// Fixed Mouse Look (Positive angle turns right, negative turns left)
 document.addEventListener('mousemove', e => {
   if (document.pointerLockElement === canvas && gameRunning) {
-    rotatePlayer(-e.movementX * 0.003);
+    rotatePlayer(e.movementX * 0.003);
   }
 });
 
@@ -280,7 +280,7 @@ function rotatePlayer(angle) {
 }
 
 let msgTimeout;
-function showMessage(text, duration = 3500) {
+function showMessage(text, duration = 4000) {
   const el = document.getElementById('center-msg');
   el.innerText = text;
   el.style.opacity = 1;
@@ -290,78 +290,125 @@ function showMessage(text, duration = 3500) {
 
 function updateHUD() {
   const invEl = document.getElementById('inv-list');
-  invEl.innerText = player.inventory.length ? player.inventory.join(', ').toUpperCase() : 'None';
+  invEl.innerText = player.inventoryLabels.length ? player.inventoryLabels.join(' | ') : 'Empty';
   if (player.inventory.includes('master_key')) {
-    document.getElementById('objective').innerText = 'ESCAPE THROUGH THE MALL EXIT SHUTTER!';
-    document.getElementById('objective').style.color = '#ff4444';
+    document.getElementById('objective').innerHTML = '<b style="color:#ff4444;">GOAL:</b><br>Go to the RED EXIT SHUTTER in the center hallway!';
   }
 }
 
-// ================= INTERACTION & TRAP DOORS =================
+// ================= INTERACTION & PROMPTS =================
+function getTargetInFront() {
+  for (let dist = 0.8; dist <= 1.8; dist += 0.4) {
+    const checkX = Math.floor(player.x + player.dirX * dist);
+    const checkY = Math.floor(player.y + player.dirY * dist);
+    if (checkX >= 0 && checkX < MAP_SIZE && checkY >= 0 && checkY < MAP_SIZE) {
+      const tile = worldMap[checkY][checkX];
+      if (tile === 3 || tile === 4 || tile === 5) {
+        return { kind: 'tile', tile, x: checkX, y: checkY };
+      }
+    }
+  }
+
+  for (let obj of interactables) {
+    if ((obj.type === 'item' && !obj.collected) || (obj.type === 'puzzle' && !obj.solved)) {
+      const dist = Math.hypot(player.x - obj.x, player.y - obj.y);
+      if (dist < 2.1) {
+        return { kind: 'obj', obj };
+      }
+    }
+  }
+  return null;
+}
+
+function updatePrompt() {
+  const promptBox = document.getElementById('prompt-box');
+  const target = getTargetInFront();
+
+  if (!target) {
+    promptBox.style.display = 'none';
+    return;
+  }
+
+  promptBox.style.display = 'block';
+  if (target.kind === 'tile') {
+    if (target.tile === 3 || target.tile === 4) {
+      promptBox.innerText = '[E] or [CLICK] Open Room Door';
+    } else if (target.tile === 5) {
+      promptBox.innerText = player.inventory.includes('master_key')
+        ? '[E] or [CLICK] UNLOCK EXIT SHUTTER'
+        : 'EXIT SHUTTER (Locked - Requires MASTER KEY)';
+    }
+  } else if (target.kind === 'obj') {
+    const o = target.obj;
+    if (o.type === 'item') {
+      promptBox.innerText = `[E] or [CLICK] Pick up ${o.label}`;
+    } else {
+      const hasReq1 = player.inventory.includes(o.req);
+      const hasReq2 = !o.req2 || player.inventory.includes(o.req2);
+      if (hasReq1 && hasReq2) {
+        promptBox.innerText = `[E] or [CLICK] Use items on ${o.label}`;
+      } else {
+        promptBox.innerText = `${o.label}\n(${o.hint})`;
+      }
+    }
+  }
+}
+
 function interact() {
-  const checkX = Math.floor(player.x + player.dirX * 1.3);
-  const checkY = Math.floor(player.y + player.dirY * 1.3);
+  const target = getTargetInFront();
+  if (!target) return;
 
-  if (checkX >= 0 && checkX < MAP_SIZE && checkY >= 0 && checkY < MAP_SIZE) {
-    const tile = worldMap[checkY][checkX];
-
-    // Normal Door
-    if (tile === 3) {
-      worldMap[checkY][checkX] = 0;
-      audio.playChime(220);
-      showMessage('Door unlocked and opened.');
+  if (target.kind === 'tile') {
+    if (target.tile === 3) {
+      worldMap[target.y][target.x] = 0;
+      audio.playChime(240);
+      showMessage('Door opened. Look inside for items or puzzles!');
       return;
     }
-
-    // TRAP DOOR -> JUMPSCARE + WEREWOLF CHASE!
-    if (tile === 4) {
-      worldMap[checkY][checkX] = 0;
+    if (target.tile === 4) {
+      worldMap[target.y][target.x] = 0;
       triggerTrapJumpscare();
       return;
     }
-
-    // Exit Shutter
-    if (tile === 5) {
+    if (target.tile === 5) {
       if (player.inventory.includes('master_key')) {
         triggerFakeWinEnding();
       } else {
-        showMessage('LOCKED. You need the MASTER KEY.');
+        showMessage('LOCKED! Find the Master Key from the Warden Safe first.');
         audio.playChime(140);
       }
       return;
     }
   }
 
-  // Check items & puzzles nearby
-  for (let obj of interactables) {
-    const dist = Math.hypot(player.x - obj.x, player.y - obj.y);
-    if (dist < 1.6) {
-      if (obj.type === 'item' && !obj.collected) {
-        obj.collected = true;
-        player.inventory.push(obj.id);
-        audio.playChime(600);
-        showMessage(`Picked up: ${obj.name}`);
-        if (obj.id === 'battery') {
-          document.getElementById('vignette').style.background =
-            'radial-gradient(circle, rgba(0,0,0,0) 40%, rgba(0,0,0,0.94) 92%)';
-        }
-        updateHUD();
-        return;
+  if (target.kind === 'obj') {
+    const obj = target.obj;
+    if (obj.type === 'item' && !obj.collected) {
+      obj.collected = true;
+      player.inventory.push(obj.id);
+      player.inventoryLabels.push(obj.label);
+      audio.playChime(600);
+      showMessage(`Grabbed: ${obj.label}`);
+      if (obj.id === 'battery') {
+        document.getElementById('vignette').style.background =
+          'radial-gradient(circle, rgba(0,0,0,0) 45%, rgba(0,0,0,0.92) 94%)';
       }
-      if (obj.type === 'puzzle' && !obj.solved) {
-        const hasReq1 = player.inventory.includes(obj.req);
-        const hasReq2 = !obj.req2 || player.inventory.includes(obj.req2);
-        if (hasReq1 && hasReq2) {
-          obj.solved = true;
-          player.inventory.push(obj.gives);
-          audio.playChime(750);
-          showMessage(`SOLVED! Obtained: ${obj.gives.toUpperCase()}`);
-          updateHUD();
-        } else {
-          audio.playChime(150);
-          showMessage(obj.name);
-        }
-        return;
+      updateHUD();
+      return;
+    }
+    if (obj.type === 'puzzle' && !obj.solved) {
+      const hasReq1 = player.inventory.includes(obj.req);
+      const hasReq2 = !obj.req2 || player.inventory.includes(obj.req2);
+      if (hasReq1 && hasReq2) {
+        obj.solved = true;
+        player.inventory.push(obj.gives);
+        player.inventoryLabels.push(obj.givesLabel);
+        audio.playChime(750);
+        showMessage(`PUZZLE SOLVED! You got: ${obj.givesLabel}`);
+        updateHUD();
+      } else {
+        audio.playChime(150);
+        showMessage(`Missing item: ${obj.hint}`);
       }
     }
   }
@@ -375,13 +422,11 @@ function drawWerewolfFace(targetCtx, width, height, frameOffset = 0) {
   const cx = width / 2 + (Math.random() - 0.5) * 14;
   const cy = height / 2 + (Math.random() - 0.5) * 14;
 
-  // Fur head silhouette
   targetCtx.fillStyle = '#1c1817';
   targetCtx.beginPath();
   targetCtx.ellipse(cx, cy, 65, 80, 0, 0, Math.PI * 2);
   targetCtx.fill();
 
-  // Pointed werewolf ears
   targetCtx.beginPath();
   targetCtx.moveTo(cx - 55, cy - 30);
   targetCtx.lineTo(cx - 75, cy - 105);
@@ -391,7 +436,6 @@ function drawWerewolfFace(targetCtx, width, height, frameOffset = 0) {
   targetCtx.lineTo(cx + 20, cy - 60);
   targetCtx.fill();
 
-  // Glowing piercing eyes
   targetCtx.fillStyle = '#ff1a1a';
   targetCtx.beginPath();
   targetCtx.arc(cx - 24, cy - 15, 8, 0, Math.PI * 2);
@@ -404,7 +448,6 @@ function drawWerewolfFace(targetCtx, width, height, frameOffset = 0) {
   targetCtx.arc(cx + 24, cy - 15, 3, 0, Math.PI * 2);
   targetCtx.fill();
 
-  // Snarling jaw & fangs
   targetCtx.fillStyle = '#3a0000';
   targetCtx.beginPath();
   targetCtx.ellipse(cx, cy + 32, 34, 28 + Math.sin(frameOffset) * 5, 0, 0, Math.PI * 2);
@@ -412,13 +455,12 @@ function drawWerewolfFace(targetCtx, width, height, frameOffset = 0) {
 
   targetCtx.fillStyle = '#eee';
   for (let i = -24; i <= 24; i += 12) {
-    // Top fangs
     targetCtx.beginPath();
     targetCtx.moveTo(cx + i - 4, cy + 12);
     targetCtx.lineTo(cx + i + 4, cy + 12);
     targetCtx.lineTo(cx + i, cy + 28);
     targetCtx.fill();
-    // Bottom fangs
+
     targetCtx.beginPath();
     targetCtx.moveTo(cx + i - 4, cy + 52);
     targetCtx.lineTo(cx + i + 4, cy + 52);
@@ -433,23 +475,22 @@ function triggerTrapJumpscare() {
   const sCtx = document.getElementById('scareCanvas').getContext('2d');
   scareDiv.style.display = 'flex';
 
-  // Spawn werewolf right down the corridor and start aggressive chase!
-  janitor.x = Math.max(2, Math.min(29, player.x - player.dirX * 6));
-  janitor.y = Math.max(2, Math.min(29, player.y - player.dirY * 6));
+  janitor.x = Math.max(2, Math.min(29, player.x - player.dirX * 9));
+  janitor.y = Math.max(2, Math.min(29, player.y - player.dirY * 9));
   if (worldMap[Math.floor(janitor.y)][Math.floor(janitor.x)] !== 0) {
     janitor.x = 15.5;
-    janitor.y = 15.5;
+    janitor.y = 29.5;
   }
-  janitor.chaseTimer = 600; // 10 seconds of intense sprint chase
+  janitor.chaseTimer = 360;
 
   let frames = 0;
   const scareInt = setInterval(() => {
     drawWerewolfFace(sCtx, 320, 200, frames);
     frames++;
-    if (frames > 18) {
+    if (frames > 15) {
       clearInterval(scareInt);
       scareDiv.style.display = 'none';
-      showMessage('IT WAS A TRAP! RUN!!', 3000);
+      showMessage('TRAP DOOR! HE HEARD YOU — RUN!', 3000);
     }
   }, 45);
 }
@@ -468,14 +509,14 @@ function triggerDeathEnding() {
   const scareInt = setInterval(() => {
     drawWerewolfFace(sCtx, 320, 200, frames);
     frames++;
-    if (frames > 35) {
+    if (frames > 32) {
       clearInterval(scareInt);
       scareDiv.style.display = 'none';
       const overlay = document.getElementById('overlay');
       overlay.style.display = 'flex';
       overlay.innerHTML = `
         <h1>HE CAUGHT YOU</h1>
-        <p>The Janitor drags you back into the dark corridors of the mall.<br>No one will ever find you.</p>
+        <p>The Janitor drags you back into the dark corridors of the mall.</p>
         <button onclick="location.reload()">TRY AGAIN</button>
       `;
     }
@@ -495,7 +536,6 @@ function triggerFakeWinEnding() {
     <p style="color:#cfc;">You unlocked the mall shutter and survived the night...</p>
   `;
 
-  // After 2.2 seconds of false relief -> INSANE FINAL JUMPSCARE!
   setTimeout(() => {
     overlay.style.display = 'none';
     audio.playJumpscare(true);
@@ -526,18 +566,19 @@ function triggerFakeWinEnding() {
   }, 2200);
 }
 
-// ================= MOVEMENT & AI =================
+// ================= MOVEMENT & BALANCED AI =================
 function update() {
   if (!gameRunning) return;
 
-  // Player Movement
-  let moveSpeed = 0.045;
+  updatePrompt();
+
+  let moveSpeed = 0.05;
   const isSprinting = (keys['ShiftLeft'] || keys['ShiftRight']) && player.stamina > 5;
   if (isSprinting) {
-    moveSpeed = 0.08;
-    player.stamina = Math.max(0, player.stamina - 0.5);
+    moveSpeed = 0.088;
+    player.stamina = Math.max(0, player.stamina - 0.35);
   } else {
-    player.stamina = Math.min(100, player.stamina + 0.25);
+    player.stamina = Math.min(100, player.stamina + 0.35);
   }
   document.getElementById('stamina-fill').style.width = player.stamina + '%';
 
@@ -548,17 +589,17 @@ function update() {
   if (keys['KeyA']) { dx -= player.planeX * moveSpeed; dy -= player.planeY * moveSpeed; moved = true; }
   if (keys['KeyD']) { dx += player.planeX * moveSpeed; dy += player.planeY * moveSpeed; moved = true; }
 
-  if (keys['ArrowLeft']) rotatePlayer(0.04);
-  if (keys['ArrowRight']) rotatePlayer(-0.04);
+  // Fixed Arrow Keys (Left turns left, Right turns right)
+  if (keys['ArrowLeft']) rotatePlayer(-0.045);
+  if (keys['ArrowRight']) rotatePlayer(0.045);
 
-  // Wall sliding collision
   if (worldMap[Math.floor(player.y)][Math.floor(player.x + dx * 3)] === 0) player.x += dx;
   if (worldMap[Math.floor(player.y + dy * 3)][Math.floor(player.x)] === 0) player.y += dy;
 
   if (moved) {
     player.stepTimer++;
     if (player.stepTimer > (isSprinting ? 16 : 26)) {
-      audio.playFootstep(false, isSprinting ? 0.22 : 0.1);
+      audio.playFootstep(false, isSprinting ? 0.2 : 0.1);
       player.stepTimer = 0;
     }
   }
@@ -566,40 +607,37 @@ function update() {
   // Werewolf Janitor AI
   const distToPlayer = Math.hypot(player.x - janitor.x, player.y - janitor.y);
 
-  // Caught check!
   if (distToPlayer < 0.65) {
     triggerDeathEnding();
     return;
   }
 
-  // Heavy breathing proximity audio
   audio.breathTimer++;
-  if (audio.breathTimer > 95) {
+  if (audio.breathTimer > 105) {
     audio.breathTimer = 0;
-    if (distToPlayer < 13) {
-      const intensity = Math.max(0, 1 - distToPlayer / 13);
+    if (distToPlayer < 12) {
+      const intensity = Math.max(0, 1 - distToPlayer / 12);
       audio.playBreath(intensity);
     }
   }
 
-  // Chase or Stalk
   let targetX = janitor.waypointX;
   let targetY = janitor.waypointY;
   let currentSpeed = janitor.speed;
 
-  if (distToPlayer < 8.5 || janitor.chaseTimer > 0) {
+  if (distToPlayer < 5.0 || janitor.chaseTimer > 0) {
     targetX = player.x;
     targetY = player.y;
-    currentSpeed = 0.056; // Faster than walking, slower than sprinting!
+    currentSpeed = 0.046;
     if (janitor.chaseTimer > 0) janitor.chaseTimer--;
   } else {
-    // Pick new patrol point around the mall
     if (Math.hypot(janitor.x - janitor.waypointX, janitor.y - janitor.waypointY) < 1.5) {
-      let rx, ry;
+      let rx, ry, tries = 0;
       do {
         rx = Math.floor(Math.random() * (MAP_SIZE - 2)) + 1;
         ry = Math.floor(Math.random() * (MAP_SIZE - 2)) + 1;
-      } while (worldMap[ry][rx] !== 0);
+        tries++;
+      } while ((worldMap[ry][rx] !== 0 || Math.hypot(rx - player.x, ry - player.y) < 14) && tries < 25);
       janitor.waypointX = rx + 0.5;
       janitor.waypointY = ry + 0.5;
     }
@@ -615,25 +653,23 @@ function update() {
   if (worldMap[Math.floor(janitor.y + jdy * 2)][Math.floor(janitor.x)] === 0) janitor.y += jdy;
   else janitor.waypointY = Math.floor(Math.random() * 28) + 2;
 
-  // Monster footsteps
   janitor.stepTimer++;
-  if (janitor.stepTimer > (currentSpeed > 0.04 ? 18 : 32)) {
+  if (janitor.stepTimer > (currentSpeed > 0.03 ? 20 : 36)) {
     janitor.stepTimer = 0;
-    if (distToPlayer < 14) {
-      audio.playFootstep(true, Math.max(0.02, (1 - distToPlayer / 14) * 0.35));
+    if (distToPlayer < 13) {
+      audio.playFootstep(true, Math.max(0.02, (1 - distToPlayer / 13) * 0.3));
     }
   }
 
-  // Creepy Mannequin Teleportation when player isn't looking at them
-  if (Math.random() < 0.008) {
+  // Creepy Mannequin Teleportation
+  if (Math.random() < 0.006) {
     for (let m of mannequins) {
       const toM_X = m.x - player.x;
       const toM_Y = m.y - player.y;
       const dot = toM_X * player.dirX + toM_Y * player.dirY;
-      // Only move when behind the player
       if (dot < 0) {
-        const nx = Math.floor(player.x - player.dirX * (3 + Math.random() * 3));
-        const ny = Math.floor(player.y - player.dirY * (3 + Math.random() * 3));
+        const nx = Math.floor(player.x - player.dirX * (4 + Math.random() * 3));
+        const ny = Math.floor(player.y - player.dirY * (4 + Math.random() * 3));
         if (nx > 1 && nx < MAP_SIZE - 1 && ny > 1 && ny < MAP_SIZE - 1 && worldMap[ny][nx] === 0) {
           m.x = nx + 0.5;
           m.y = ny + 0.5;
@@ -647,13 +683,11 @@ function update() {
 const zBuffer = new Array(W);
 
 function render() {
-  // Ceiling & Floor (Dark eerie mall tiles)
-  ctx.fillStyle = '#070709';
+  ctx.fillStyle = '#08080b';
   ctx.fillRect(0, 0, W, H / 2);
-  ctx.fillStyle = '#111114';
+  ctx.fillStyle = '#131317';
   ctx.fillRect(0, H / 2, W, H / 2);
 
-  // Wall Raycasting
   for (let x = 0; x < W; x++) {
     const cameraX = 2 * x / W - 1;
     const rayDirX = player.dirX + player.planeX * cameraX;
@@ -686,20 +720,18 @@ function render() {
     const drawStart = Math.max(0, -lineHeight / 2 + H / 2);
     const drawEnd = Math.min(H - 1, lineHeight / 2 + H / 2);
 
-    // Distance fog / darkness shadow around player
-    const maxSight = player.inventory.includes('battery') ? 10.5 : 7.0;
+    const maxSight = player.inventory.includes('battery') ? 11.5 : 8.0;
     const shade = Math.max(0, 1 - perpWallDist / maxSight) * (side === 1 ? 0.75 : 1);
 
-    let r = 90, g = 95, b = 105; // Concrete mall walls
-    if (hit === 2) { r = 55; g = 75; b = 85; } // Storefront glass/trim
-    if (hit === 3 || hit === 4) { r = 110; g = 75; b = 45; } // Doors (Trap doors look identical!)
-    if (hit === 5) { r = 140; g = 30; b = 30; } // Exit Shutter
+    let r = 95, g = 100, b = 110;
+    if (hit === 2) { r = 60; g = 80; b = 95; }
+    if (hit === 3 || hit === 4) { r = 135; g = 85; b = 45; }
+    if (hit === 5) { r = 170; g = 35; b = 35; }
 
     ctx.fillStyle = `rgb(${Math.floor(r * shade)},${Math.floor(g * shade)},${Math.floor(b * shade)})`;
     ctx.fillRect(x, drawStart, 1, drawEnd - drawStart);
   }
 
-  // Gather all 3D sprites (Werewolf Janitor, Items, Mannequins)
   const sprites = [];
   sprites.push({ x: janitor.x, y: janitor.y, type: 'werewolf' });
 
@@ -713,14 +745,12 @@ function render() {
     }
   }
 
-  // Sort sprites far to near
   sprites.sort((a, b) => {
     const distA = (player.x - a.x) ** 2 + (player.y - a.y) ** 2;
     const distB = (player.x - b.x) ** 2 + (player.y - b.y) ** 2;
     return distB - distA;
   });
 
-  // Render Sprites
   const invDet = 1.0 / (player.planeX * player.dirY - player.dirX * player.planeY);
   for (let sp of sprites) {
     const spriteX = sp.x - player.x;
@@ -740,7 +770,7 @@ function render() {
     const drawStartX = Math.max(0, Math.floor(-spriteWidth / 2 + spriteScreenX));
     const drawEndX = Math.min(W - 1, Math.floor(spriteWidth / 2 + spriteScreenX));
 
-    const maxSight = player.inventory.includes('battery') ? 10.5 : 7.0;
+    const maxSight = player.inventory.includes('battery') ? 11.5 : 8.0;
     const shade = Math.max(0, 1 - transformY / maxSight);
     if (shade <= 0.02) continue;
 
@@ -749,11 +779,9 @@ function render() {
         const relX = (stripe - (-spriteWidth / 2 + spriteScreenX)) / spriteWidth;
 
         if (sp.type === 'werewolf') {
-          // Towering dark werewolf silhouette with glowing red eyes
           if (relX > 0.2 && relX < 0.8) {
             ctx.fillStyle = `rgb(${Math.floor(30 * shade)}, ${Math.floor(20 * shade)}, ${Math.floor(20 * shade)})`;
             ctx.fillRect(stripe, drawStartY, 1, drawEndY - drawStartY);
-            // Glowing red eyes
             if ((relX > 0.35 && relX < 0.43) || (relX > 0.57 && relX < 0.65)) {
               const eyeY = drawStartY + (drawEndY - drawStartY) * 0.22;
               ctx.fillStyle = `rgb(${Math.floor(255 * shade)}, 0, 0)`;
@@ -766,10 +794,10 @@ function render() {
             ctx.fillRect(stripe, drawStartY + spriteHeight * 0.1, 1, (drawEndY - drawStartY) * 0.9);
           }
         } else if (sp.type === 'item') {
-          if (relX > 0.38 && relX < 0.62) {
+          if (relX > 0.36 && relX < 0.64) {
             ctx.fillStyle = sp.color;
-            ctx.globalAlpha = shade;
-            ctx.fillRect(stripe, drawStartY + spriteHeight * 0.55, 1, spriteHeight * 0.3);
+            ctx.globalAlpha = Math.max(0.4, shade);
+            ctx.fillRect(stripe, drawStartY + spriteHeight * 0.5, 1, spriteHeight * 0.35);
             ctx.globalAlpha = 1.0;
           }
         }
@@ -789,7 +817,7 @@ document.getElementById('start-btn').addEventListener('click', () => {
   document.getElementById('overlay').style.display = 'none';
   gameRunning = true;
   canvas.requestPointerLock();
-  showMessage('The shutters slam shut behind you. Find the Master Key...', 5000);
+  showMessage('Walk up to brown doors and press E or Click to open rooms!', 5500);
   gameLoop();
 });
 </script>
